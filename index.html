@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI Assistant</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle, #102c48, #020711 75%);
+  color: #00d9ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  padding: 20px 14px;
+}
+
+h1 {
+  letter-spacing: 8px;
+  font-size: 32px;
+  text-shadow: 0 0 20px #00cfff;
+}
+
+.subtitle {
+  color: #8bdfff;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.arc {
+  width: 210px;
+  height: 210px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 35px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px #00cfff,
+              inset 0 0 25px #007bff;
+  animation: glow 2s infinite alternate;
+}
+
+.arc span {
+  font-size: 75px;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 12px #00cfff; }
+  to { box-shadow: 0 0 40px #00cfff; }
+}
+
+.status {
+  color: #00ffb3;
+  margin: 20px;
+}
+
+.panel {
+  max-width: 450px;
+  margin: auto;
+  background: rgba(5, 25, 45, 0.85);
+  border: 1px solid #087eaa;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 0 20px #003b65;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #00cfff;
+  background: #061526;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+button, select {
+  padding: 13px 18px;
+  margin: 7px 3px;
+  border: 1px solid #00d9ff;
+  border-radius: 10px;
+  background: #06304b;
+  color: white;
+  font-size: 14px;
+}
+
+button:active {
+  background: #087eaa;
+}
+
+#reply {
+  color: white;
+  line-height: 1.6;
+  min-height: 50px;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  font-size: 11px;
+  color: #78a9c4;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<div class="subtitle">PERSONAL AI ASSISTANT</div>
+
+<div class="arc">
+  <span>🤖</span>
+</div>
+
+<div class="status" id="status">
+  ● SYSTEM ONLINE
+</div>
+
+<div class="panel">
+
+  <p>WELCOME BACK, SIR</p>
+
+  <select id="language">
+    <option value="hi-IN">Hindi</option>
+    <option value="en-US">English</option>
+  </select>
+
+  <input
+    type="text"
+    id="command"
+    placeholder="Ask Jarvis anything..."
+  >
+
+  <br>
+
+  <button onclick="listen()">🎙️ SPEAK</button>
+
+  <button onclick="sendCommand()">SEND</button>
+
+  <button onclick="stopVoice()">🔇 STOP</button>
+
+  <hr style="border-color:#087eaa">
+
+  <h3>JARVIS RESPONSE</h3>
+
+  <div id="reply">
+    Hello Sir! I am Jarvis. How can I help you?
+  </div>
+
+</div>
+
+<div class="small">
+  JARVIS AI VERSION 1.0<br>
+  PERSONAL VOICE ASSISTANT
+</div>
+
+<script>
+
+const statusBox = document.getElementById("status");
+const replyBox = document.getElementById("reply");
+const commandBox = document.getElementById("command");
+const languageBox = document.getElementById("language");
+
+function speak(text) {
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = languageBox.value;
+  speech.rate = 0.95;
+  speech.pitch = 1;
+
+  speech.onend = () => {
+    statusBox.innerText = "● SYSTEM ONLINE";
+  };
+
+  replyBox.innerText = text;
+  statusBox.innerText = "● JARVIS SPEAKING";
+
+  window.speechSynthesis.speak(speech);
+}
+
+function stopVoice() {
+  window.speechSynthesis.cancel();
+  statusBox.innerText = "● SYSTEM ONLINE";
+}
+
+function sendCommand() {
+
+  const original = commandBox.value.trim();
+  const q = original.toLowerCase();
+
+  if (!q) return;
+
+  let answer = "";
+
+  if (
+    q.includes("hello") ||
+    q.includes("hi jarvis") ||
+    q.includes("नमस्ते") ||
+    q.includes("हेलो")
+  ) {
+    answer = "Hello Sir! I am Jarvis. How can I help you?";
+  }
+
+  else if (
+    q.includes("time") ||
+    q.includes("समय") ||
+    q.includes("टाइम")
+  ) {
+    answer = "Sir, the current time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (
+    q.includes("date") ||
+    q.includes("तारीख") ||
+    q.includes("आज कौन सा दिन")
+  ) {
+    answer = "Today's date is " +
+      new Date().toLocaleDateString();
+  }
+
+  else if (
+    q.includes("your name") ||
+    q.includes("तुम्हारा नाम") ||
+    q.includes("नाम बताओ")
+  ) {
+    answer = "Sir, my name is Jarvis. Your personal assistant.";
+  }
+
+  else if (
+    q.includes("youtube") ||
+    q.includes("यूट्यूब")
+  ) {
+    speak("Opening YouTube, Sir.");
+    window.open("https://www.youtube.com", "_blank");
+    return;
+  }
+
+  else if (
+    q.includes("google") ||
+    q.includes("गूगल")
+  ) {
+    speak("Opening Google, Sir.");
+    window.open("https://www.google.com", "_blank");
+    return;
+  }
+
+  else if (
+    q.includes("who are you") ||
+    q.includes("तुम कौन हो")
+  ) {
+    answer = "I am Jarvis, your personal voice assistant.";
+  }
+
+  else if (
+    q.includes("how are you") ||
+    q.includes("कैसे हो")
+  ) {
+    answer = "I am doing great, Sir. Ready to assist you.";
+  }
+
+  else if (
+    q.includes("thank you") ||
+    q.includes("धन्यवाद")
+  ) {
+    answer = "You are welcome, Sir!";
+  }
+
+  else if (
+    q.includes("search") ||
+    q.includes("खोजो") ||
+    q.includes("सर्च")
+  ) {
+    const searchText = original
+      .replace(/search/gi, "")
+      .replace(/खोजो/g, "")
+      .replace(/सर्च/g, "")
+      .trim();
+
+    if (!searchText) {
+      answer = "Sir, please tell me what to search.";
+      speak(answer);
+      return;
+    }
+
+    speak("Searching Google, Sir.");
+
+    window.open(
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(searchText),
+      "_blank"
+    );
+    return;
+  }
+
+  else {
+    answer = "Sir, I don't know this command yet. You can ask me to open Google, YouTube, tell the time or date, or search the internet.";
+  }
+
+  speak(answer);
+}
+
+function listen() {
+
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    speak("Sorry Sir, voice recognition is not supported in this browser. Please type your command.");
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = languageBox.value;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusBox.innerText = "● LISTENING...";
+  };
+
+  recognition.onresult = (event) => {
+
+    const result =
+      event.results[0][0].transcript;
+
+    commandBox.value = result;
+
+    statusBox.innerText = "● COMMAND RECEIVED";
+
+    sendCommand();
+  };
+
+  recognition.onerror = () => {
+    statusBox.innerText = "● VOICE ERROR";
+  };
+
+  recognition.onend = () => {
+    if (!window.speechSynthesis.speaking) {
+      statusBox.innerText = "● SYSTEM ONLINE";
+    }
+  };
+
+  recognition.start();
+}
+
+commandBox.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendCommand();
+  }
+});
+
+</script>
+
+</body>
+</html>
